@@ -137,7 +137,7 @@ def wasserstein_rows(n_paths: int) -> list[dict]:
                     distance = wasserstein(samples[0], terminal, p)
                     negative = float(np.mean(np.maximum(-terminal, 0.0) ** p) ** (1.0 / p))
                     rows.append({"alpha": alpha, "zeta": zeta, "C_n": c_n, "p": p, "N": n_steps, "r_n": r_n,
-                                 "W_p": distance, "W_floor": wasserstein(samples[0], samples[1], p),
+                                 "d_n_h": kernel.d_n * config.HORIZON / n_steps, "W_p": distance, "W_floor": wasserstein(samples[0], samples[1], p),
                                  "W_p_over_r_n": distance / r_n, "Wp_pow_over_rn_pow": (distance / r_n) ** p,
                                  "negative_part_norm": negative, "negative_part_norm_over_r_n": negative / r_n})
             print(f"wasserstein alpha={alpha} C={c_n} done", flush=True)

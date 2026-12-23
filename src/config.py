@@ -120,6 +120,8 @@ E6_BRIDGE_PAIRS_RUN = 20_000  # path pairs executed (-)
 
 # --- Experiment 7: terminal splitting stages -----------------------------------
 E7_C_VALUES = (3.0, 5.0, 8.0, 12.0)  # kernel values C_n (-); Theorem 6.12
+E7_PUT_C_VALUES = (12.0, 20.0, 32.0)  # C_n values of the put/window convergence check (-); Proposition 6.13
+E7_PUT_THETAS = (0.25, 0.5)  # depths with a numerically stable inversion up to C_n = 32 (-); numerical choice
 E7_THETAS = (0.5, 1.0)  # depths theta_1 < theta_2 (-); Theorem 6.12 part 2
 E7_STEP_COUNTS = (16, 64, 256, 1024)  # subexponential step counts N (-); Theorem 6.12
 E7_PURE_DIFFUSION_DRAWS = 1_000_000  # draws per input of the pure-diffusion check (-)

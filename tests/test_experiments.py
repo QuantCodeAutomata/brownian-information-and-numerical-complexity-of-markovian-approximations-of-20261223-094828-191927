@@ -93,3 +93,9 @@ def test_exp8_immigration_stays_in_admissible_band():
 def test_exp8_subsolution_bounds_hold():
     for row in exp8.subsolution_rows():
         assert row["lower_violations"] == 0 and row["upper_violations"] == 0
+
+
+def test_exp7_normalised_put_is_below_window_and_approaches_it():
+    rows = exp7.put_convergence_rows((5.0, 12.0), (0.5,))
+    for first, second in zip(rows[::2], rows[1::2]):
+        assert 0.0 < first["put_over_window"] < second["put_over_window"] < 1.0

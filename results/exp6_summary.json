@@ -1,0 +1,15 @@
+{
+  "paths": 100000,
+  "bridge_pairs": 20000,
+  "min_sum_sqrt_v": 0.27799190759210846,
+  "min_C2_max_v": 0.03979863604355012,
+  "min_E_Var_fine_given_coarse": 0.00036313813916897663,
+  "work_over_eps2_eAC_range": [
+    0.42737362211530444,
+    38.22665438876686
+  ],
+  "power_laws_with_increasing_constant": 25,
+  "power_laws_tested": 40,
+  "telescoping_holds": true,
+  "runtime_seconds": 3126.614765405655
+}

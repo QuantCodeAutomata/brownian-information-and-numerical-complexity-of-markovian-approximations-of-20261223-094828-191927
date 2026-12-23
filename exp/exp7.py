@@ -49,6 +49,20 @@ def reference_rows() -> list[dict]:
     return rows
 
 
+def put_convergence_rows(c_values: tuple[float, ...], thetas: tuple[float, ...]) -> list[dict]:
+    """Exact normalised put over window probability as C_n grows (Proposition 6.13: limit 1)."""
+    rows = []
+    for alpha in config.ALPHAS:
+        for theta in thetas:
+            for c_n in c_values:
+                transform = reference_transform(kernel_for(alpha, c_n))
+                strike = math.exp(-theta * c_n)
+                p, put = window_probability(transform, strike), put_price(transform, strike)
+                rows.append({"alpha": alpha, "theta": theta, "C_n": c_n, "p_window": p,
+                             "put_normalised": put, "put_over_window": put / p})
+    return rows
+
+
 def monte_carlo_rows(n_paths: int) -> list[dict]:
     """Sampled frozen-memory window probability and put price (cross-check of the transforms)."""
     rows = []
@@ -214,6 +228,8 @@ def main(full: bool = False) -> None:
     n_paths = config.E7_MC_PATHS_FULL if full else config.E7_MC_PATHS
     references = reference_rows()
     write_table("exp7_reference_puts", references)
+    convergence = put_convergence_rows(config.E7_PUT_C_VALUES, config.E7_PUT_THETAS)
+    write_table("exp7_put_convergence", convergence)
     sampled = monte_carlo_rows(n_paths)
     write_table("exp7_frozen_monte_carlo", sampled)
     drift = drift_rows(references, config.E7_STRANG_PATHS_FULL if full else config.E7_STRANG_PATHS)
@@ -238,6 +254,11 @@ def main(full: bool = False) -> None:
         "two_depth_bound_holds": all(r["difference_holds_bound"] for r in depths),
         "put_over_window_range": [min(r["put_over_window"] for r in references),
                                   max(r["put_over_window"] for r in references)],
+        "put_over_window_increases_with_C": all(
+            a["put_over_window"] < b["put_over_window"] for a, b in zip(convergence, convergence[1:])
+            if (a["alpha"], a["theta"]) == (b["alpha"], b["theta"])),
+        "put_over_window_at_largest_C": [r["put_over_window"] for r in convergence
+                                         if r["C_n"] == max(config.E7_PUT_C_VALUES)],
         "shinozaki_negative_iff_condition": all(r["negative"] == r["condition_C_gt_4b_over_nu2"]
                                                 for r in shinozaki),
         "runtime_seconds": time.time() - start,

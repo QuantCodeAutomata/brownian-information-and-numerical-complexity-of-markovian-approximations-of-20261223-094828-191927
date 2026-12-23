@@ -1,0 +1,7 @@
+{
+  "full": false,
+  "survival_paths": 100000,
+  "grid_paths": 20000,
+  "fine_cells": 16384,
+  "runtime_seconds": 8516.544734716415
+}

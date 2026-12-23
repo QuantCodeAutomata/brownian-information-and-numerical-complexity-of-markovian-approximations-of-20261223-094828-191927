@@ -45,10 +45,12 @@ E2_C_VALUES = (1.5, 2.0, 3.0, 4.0)  # kernel values C_n (-); Theorem 5.3
 E2_LEVELS_LOG2 = tuple(range(4, 15))  # mesh levels h = T 2^-l (-); Theorem 5.3
 E2_REF_EXTRA_LEVELS = 5  # reference h_ref = h_min / 2^this (-); numerical choice (>= 32x finer)
 E2_PATHS_FULL = 100_000  # paths (-); not specified in the paper
-E2_PATHS_RUN = 8_000  # paths executed (-)
+E2_PATHS_RUN = 4_000  # paths executed (-)
 E2_MOMENT_ORDERS = (2.0, 4.0, 8.0)  # moment orders p (-); Proposition 5.2
 E2_MOMENT_PATHS = 20_000  # paths of the moment diagnostics (-)
 E2_MOMENT_LEVELS_LOG2 = (6, 8, 10, 12, 14)  # mesh levels of the moment diagnostics (-)
+E2_REF_CHECK_C = (2.0, 4.0)  # C_n values of the reference refinement check (-)
+E2_REF_CHECK_PATHS = 2_000  # paths of the reference refinement check (-)
 
 # --- Experiment 3: boundary-window phase transition ------------------------------
 E3_C_VALUES = (4.0, 6.0, 8.0, 10.0)  # kernel values C_n (-); Theorem 2.3
@@ -60,6 +62,10 @@ E3_PATHS_FULL = 200_000  # paths (-); not specified in the paper
 E3_PATHS_RUN = 40_000  # paths executed (-)
 E3_LEMMA_P = (2.0, 4.0)  # exponents P of Lemma 6.3 (-)
 E3_LEMMA_K = (0.25, 0.5, 1.0, 2.0)  # scanned constants K_P (-); not specified in the paper
+E3_LARGE_STEPS = 2**15  # meshes above this use a quarter of the paths (-); numerical choice
+E3_CIR_MAX_STEPS = 2**14  # cap of the frozen-memory reference step count (-); feasibility cap
+E3_CIR_PATHS = 40_000  # paths of the frozen-memory reference (-)
+E3_WIDTH_FRACTIONS = (0.0625, 0.25, 1.0)  # widths as fractions of b C_n h / 8 (-); Corollary 6.5
 
 # --- Experiment 4: CIR schemes with polynomial step counts -----------------------
 E4_C_VALUES = (3.0, 5.0, 8.0, 12.0)  # kernel values C_n (-); Theorem 2.3

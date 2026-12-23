@@ -1,0 +1,13 @@
+alpha,C_n,window,p_reference,N_star,N_star_over_scale,reached_at_smallest_ratio
+0.25,3,a_n=exp(-theta C),0.157982,13,0.322299,False
+0.25,3,a_n=C^-2,0.0781501,9,0.111111,False
+0.25,5,a_n=exp(-theta C),0.0689087,31,0.101785,False
+0.25,5,a_n=C^-2,0.0359427,63,0.1008,False
+0.25,7,a_n=exp(-theta C),0.0314351,163,0.100453,False
+0.25,7,a_n=C^-2,0.0228613,241,0.100375,False
+0.4,3,a_n=exp(-theta C),0.181334,13,0.322299,False
+0.4,3,a_n=C^-2,0.103999,25,0.308642,False
+0.4,5,a_n=exp(-theta C),0.123606,92,0.302073,False
+0.4,5,a_n=C^-2,0.0795493,188,0.3008,False
+0.4,7,a_n=exp(-theta C),0.0895381,487,0.300125,False
+0.4,7,a_n=C^-2,0.0734226,721,0.300292,False

@@ -36,9 +36,13 @@ E1_FINE_CELLS_RUN = 2**15  # fine proxy mesh cells executed (-)
 E1_GRID_LOG2 = tuple(range(0, 10))  # dyadic observation grids N = 2^k (-); not specified in the paper
 E1_Z_VALUES = (0.5, 1.0, 2.0)  # z = log N / C_n (-); Theorem 2.1 part 1
 E1_Z_MIN_SUBSTEPS = 16  # smallest M / N for a grid N = ceil(e^{z C_n}) (-); numerical choice
-E1_R_VALUES = (0.25, 0.5)  # accuracy exponent r in eps_n = C_n^{-r} (-); Corollary 2.2
+E1_R_VALUES = (1.0, 2.0, 3.0)  # accuracy exponent r in eps_n = C_n^{-r} (-); r > 0 in Corollary 2.2, values not specified in the paper
 E1_PROXY_CHECK_C = (4.0, 8.0)  # C_n values of the sub-mesh refinement study (-)
 E1_PROXY_PAIRS = 4_000  # path pairs of the sub-mesh refinement study (-)
+E1_LOCAL_C = (2.0, 3.0)  # C_n values of the local-slope study (-); numerical choice
+E1_LOCAL_CELLS = (64, 256, 1024, 4096)  # observation grids of the local-slope study (-); numerical choice
+E1_LOCAL_MESH_LOG2 = (16, 18)  # proxy meshes M = 2^k of the local-slope study (-); numerical choice
+E1_LOCAL_PAIRS = 2_000  # path pairs of the local-slope study (-)
 
 # --- Experiment 2: strong Euler error ------------------------------------------
 E2_C_VALUES = (1.5, 2.0, 3.0, 4.0)  # kernel values C_n (-); Theorem 5.3

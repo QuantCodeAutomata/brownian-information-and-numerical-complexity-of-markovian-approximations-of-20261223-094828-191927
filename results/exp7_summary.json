@@ -1,0 +1,24 @@
+{
+  "drift_bound_holds": true,
+  "strang_min_above_bound": true,
+  "strang_put_max": 0.10010863984991172,
+  "strang_cases_bound_above_strike": 35,
+  "strang_cases": 64,
+  "strang_put_max_where_bound_above_strike": 0.0,
+  "pure_diffusion_bound_holds": true,
+  "pure_diffusion_max_ratio_to_bound": 0.36787931559760506,
+  "two_depth_bound_holds": true,
+  "put_over_window_range": [
+    0.4931502799059877,
+    0.7755540105171161
+  ],
+  "put_over_window_increases_with_C": true,
+  "put_over_window_at_largest_C": [
+    0.7353095933560633,
+    0.8197974762910023,
+    0.8443961405573321,
+    0.8735386457945132
+  ],
+  "shinozaki_negative_iff_condition": true,
+  "runtime_seconds": 492.6207413673401
+}

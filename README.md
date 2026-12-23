@@ -4,7 +4,7 @@ Akihiro Tanaka, arXiv:2612.37253v1 [q-fin.CP], 2026.
 
 Numerical replication of the paper's statements about exponential-sum (Markovian)
 regularisations of the Volterra square-root process. All data are synthetic
-Brownian paths simulated inside the library; no market data are used. The paper
+Brownian paths (`data/generate_synthetic.py`); no market data are used. The paper
 reports no numerical experiments, so the results check theorems (signs, scalings,
 bounds, thresholds) rather than published numbers. Findings and deviations are in
 [`results/RESULTS.md`](results/RESULTS.md).
@@ -46,4 +46,5 @@ figures (`.png`) named `expN_*` to `results/`.
 - `src/coupling.py` – conditionally independent bridges and nested meshes.
 - `src/transforms.py` – exact Laplace transforms (backward Riccati system) and inversion.
 - `src/local_cir.py` – local CIR / squared-Bessel estimates.
+- `data/generate_synthetic.py` – the Brownian increments that drive every simulated path.
 - `exp/` – experiment scripts; `tests/` – pytest tests.

@@ -7,6 +7,7 @@ import numpy as np
 from numba import njit, prange
 from scipy.special import betainc, gammainc, ive
 
+from data.generate_synthetic import brownian_increment, brownian_increments
 from src.coupling import _bridge_copy
 from src.schemes import chunk_bounds
 
@@ -110,11 +111,11 @@ def _coupling_kernel(immigration, kappa, dt, n_common, cells, bounds, seed, sums
         sq = np.sqrt(dt)
         for i in range(bounds[c], bounds[c + 1]):
             for j in range(dw1.size):
-                dw1[j] = sq * np.random.standard_normal()
+                dw1[j] = brownian_increment(sq)
             z1 = _cir_path(dw1, immigration, kappa, dt)
             for level in range(cells.size):
                 for j in range(n_fine):
-                    xi[j] = sq * np.random.standard_normal()
+                    xi[j] = brownian_increment(sq)
                 _bridge_copy(dw1[n_common:], cells[level], xi, bridge)
                 dw2[:n_common] = dw1[:n_common]
                 dw2[n_common:] = bridge
@@ -165,8 +166,8 @@ def trial_statistics(delta: float, kappa: float, h: float, n_sub: int, n_pairs: 
         raise ValueError("invalid trial parameters")
     rng = np.random.default_rng(seed)
     dt = h / n_sub
-    first = np.sqrt(dt) * rng.standard_normal((n_sub, n_pairs))
-    second = np.sqrt(dt) * rng.standard_normal((n_sub, n_pairs))
+    first = brownian_increments(rng, (n_sub, n_pairs), dt)
+    second = brownian_increments(rng, (n_sub, n_pairs), dt)
     second += (first.sum(axis=0) - second.sum(axis=0)) / n_sub
     states = []
     for increments in (first, second):

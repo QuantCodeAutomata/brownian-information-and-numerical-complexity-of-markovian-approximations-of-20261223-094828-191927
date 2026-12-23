@@ -17,6 +17,7 @@ import numpy as np
 from scipy.special import gamma, hyp1f1
 from numba import njit, prange
 
+from data.generate_synthetic import brownian_increment, brownian_increments
 from src.kernel import Kernel
 
 
@@ -129,7 +130,7 @@ def _paths_kernel(det, lin, gain, decay, phi, diff, x0, h, positive, bounds, see
             y_min = x0
             neg_max = 0.0
             for j in range(n_steps):
-                noise = diff * sigma0(y, positive) * sq * np.random.standard_normal()
+                noise = diff * sigma0(y, positive) * brownian_increment(sq)
                 y_prev = y
                 y = euler_step(y, p, det[j], lin, gain, decay, phi, noise)
                 y_min = min(y_min, y)
@@ -171,7 +172,7 @@ def _moments_kernel(det, lin, gain, decay, phi, diff, x0, h, positive, bounds, s
             p[:] = 0.0
             y = x0
             for j in range(n_steps):
-                noise = diff * sigma0(y, positive) * sq * np.random.standard_normal()
+                noise = diff * sigma0(y, positive) * brownian_increment(sq)
                 y_new = euler_step(y, p, det[j], lin, gain, decay, phi, noise)
                 for k in range(orders.size):
                     mom[c, k, j] += abs(y_new) ** orders[k]
@@ -248,7 +249,7 @@ def conditional_negative_moments(coef: EulerCoefficients, n_paths: int, seed: in
             out[j + 1] = np.stack([(r_h / scale) ** p * gaussian_negative_moment(mean / scale, p)
                                    for p in p_values])
         memory = memory * coef.decay + np.outer(y, coef.phi)
-        y = mean + scale * rng.standard_normal(n_paths)
+        y = mean + scale * brownian_increments(rng, n_paths, 1.0)
     return out
 
 

@@ -8,6 +8,7 @@ through its Poisson-gamma mixture.  Each block of paths has its own seed.
 import numpy as np
 from numba import njit, prange
 
+from data.generate_synthetic import brownian_increment
 from src.kernel import Kernel
 from src.schemes import chunk_bounds, euler_coefficients
 from src.transforms import conditional_mean_tables, input_function
@@ -165,7 +166,7 @@ def _coupled_kernel(det, lin, gain, decay, phi, diff, x0, h, a, f_fine, f_coarse
                         memory += omega[l] * q_z[l]
                         q_z[l] = np.exp(-fine_decay[l]) * q_z[l] + fine_phi[l] * z
                     abs_residual[c, n] += abs(total - f_fine[n] - memory)
-                    dw = np.sqrt(step) * np.random.standard_normal()
+                    dw = brownian_increment(np.sqrt(step))
                     increment = diff * np.sqrt(max(x, 0.0)) * dw
                     ref = x + det[n] + lin * x + increment
                     for l in range(gain.size):

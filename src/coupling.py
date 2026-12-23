@@ -9,6 +9,7 @@ conditionally independent bridges inside the cells (proof of Lemma 3.1, Lemma A.
 import numpy as np
 from numba import njit, prange
 
+from data.generate_synthetic import brownian_increment
 from src.schemes import EulerCoefficients, chunk_bounds, euler_step, implicit_sqrt_step, sigma0
 
 
@@ -59,11 +60,11 @@ def _bridge_kernel(det, lin, gain, decay, phi, diff, x0, h, damping, positive, i
         sq = np.sqrt(h)
         for i in range(bounds[c], bounds[c + 1]):
             for j in range(n_steps):
-                dw1[j] = sq * np.random.standard_normal()
+                dw1[j] = brownian_increment(sq)
             y1, a1 = _run(dw1, det, lin, gain, decay, phi, diff, x0, h, damping, positive, implicit, p)
             for level in range(cells.size):
                 for j in range(n_steps):
-                    xi[j] = sq * np.random.standard_normal()
+                    xi[j] = brownian_increment(sq)
                 _bridge_copy(dw1, cells[level], xi, dw2)
                 y2, a2 = _run(dw2, det, lin, gain, decay, phi, diff, x0, h, damping, positive, implicit, p)
                 sx = 0.5 * (y1 - y2) ** 2
@@ -125,7 +126,7 @@ def _hierarchy_kernel(det, lin, gain, decay, phi, diff, x0, h_fine, positive, ag
         sq = np.sqrt(h_fine)
         for i in range(bounds[c], bounds[c + 1]):
             for j in range(n_fine):
-                dw[j] = sq * np.random.standard_normal()
+                dw[j] = brownian_increment(sq)
             for k in range(agg.size):
                 p[:] = 0.0
                 y = x0

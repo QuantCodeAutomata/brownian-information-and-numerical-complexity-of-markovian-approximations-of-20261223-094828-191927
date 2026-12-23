@@ -1,0 +1,132 @@
+"""Experiment parameters (module-level variables only).
+
+``*_PAPER`` values are the full configuration; ``*_RUN`` values are the reduced
+configuration executed by default.  ``--full`` selects the paper values.
+"""
+
+import math
+
+# --- Shared model and kernel -------------------------------------------------
+ALPHAS = (0.25, 0.40)  # singularity exponent of k(t)=t^-alpha (-); Section 2
+HORIZON = 1.0  # maturity T (years); not specified in the paper
+NU = 1.0  # vol-of-vol nu (-); eq (2), value not specified in the paper
+B_DRIFT = 1.0  # drift level b (-); eq (2), value not specified in the paper
+X0_GENERAL = 0.5  # initial state x_0 of the general-parameter variant (-); not specified in the paper
+LAMBDA_GENERAL = 1.0  # mean reversion lambda of the general-parameter variant (1/year); not specified in the paper
+KERNEL_DELTA = 0.5  # log-spacing of the quadrature rates (-); node placement not specified in the paper
+KERNEL_LAMBDA_MIN = 1e-3  # smallest quadrature rate (1/year); node placement not specified in the paper
+SEED = 20261223  # base random seed (-); not specified in the paper
+N_CHUNKS = 64  # independently seeded Monte Carlo blocks (-); not specified in the paper
+
+# --- Exact reference (Riccati transform and Laplace inversion) ----------------
+RICCATI_STEPS = 3000  # steps of the graded Strang solver of the Riccati system (-); Theorem 6.4
+RICCATI_S_MIN_FACTOR = 1e-3  # first node relative to 2/(nu^2 C^2 |q|) (-); numerical choice
+EULER_INVERSION_A = 18.4  # Abate-Whitt discretisation parameter (-); numerical choice
+EULER_INVERSION_N = 30  # plain terms of the Abate-Whitt series (-); numerical choice
+EULER_INVERSION_M = 12  # Euler-summation terms (-); numerical choice
+
+# --- Experiment 1: Brownian information ---------------------------------------
+E1_C_VALUES = (2.0, 3.0, 4.0, 6.0, 8.0, 10.0)  # kernel values C_n (-); Theorem 2.1
+E1_PAIRS_PAPER = 100_000  # path pairs per configuration (-); not specified in the paper
+E1_PAIRS_RUN = 16_000  # path pairs executed (-)
+E1_FINE_CELLS_PAPER = 2**16  # fine proxy mesh cells (-); not specified in the paper
+E1_FINE_CELLS_RUN = 2**13  # fine proxy mesh cells executed (-)
+E1_MIN_SUBSTEPS = 4  # minimum proxy sub-steps per observation cell (-); numerical choice
+E1_GRID_LOG2_MAX = 10  # largest dyadic observation grid 2^k (-); not specified in the paper
+E1_Z_VALUES = (0.5, 1.0, 2.0)  # z = log N / C_n (-); Theorem 2.1 part 1
+E1_Z_MAX_CELLS = 2**12  # largest grid ceil(e^{z C_n}) simulated (-); feasibility cap
+E1_R_VALUES = (0.25, 0.5)  # accuracy exponent r in eps_n = C_n^{-r} (-); Corollary 2.2
+E1_PROXY_CHECK_C = (4.0, 8.0)  # C_n values of the sub-mesh refinement study (-)
+
+# --- Experiment 2: strong Euler error ------------------------------------------
+E2_C_VALUES = (1.5, 2.0, 3.0, 4.0)  # kernel values C_n (-); Theorem 5.3
+E2_LEVELS_LOG2 = tuple(range(4, 15))  # mesh levels h = T 2^-l (-); Theorem 5.3
+E2_REF_EXTRA_LEVELS = 5  # reference h_ref = h_min / 2^this (-); numerical choice (>= 32x finer)
+E2_PATHS_PAPER = 100_000  # paths (-); not specified in the paper
+E2_PATHS_RUN = 8_000  # paths executed (-)
+E2_MOMENT_ORDERS = (2.0, 4.0, 8.0)  # moment orders p (-); Proposition 5.2
+E2_MOMENT_PATHS = 20_000  # paths of the moment diagnostics (-)
+E2_MOMENT_LEVELS_LOG2 = (6, 8, 10, 12, 14)  # mesh levels of the moment diagnostics (-)
+
+# --- Experiment 3: boundary-window phase transition ------------------------------
+E3_C_VALUES = (4.0, 6.0, 8.0, 10.0)  # kernel values C_n (-); Theorem 2.3
+E3_THETA = 0.5  # window depth theta (-); Theorem 2.3
+E3_B_VALUES = (0.25, 0.5, 0.75, 1.0, 1.5, 2.0)  # mesh exponents B, N = ceil(e^{B C_n}) (-); eq (36)
+E3_MAX_STEPS_PAPER = 2**20  # largest N simulated (-); feasibility cap
+E3_MAX_STEPS_RUN = 2**17  # largest N executed (-)
+E3_PATHS_PAPER = 200_000  # paths (-); not specified in the paper
+E3_PATHS_RUN = 40_000  # paths executed (-)
+E3_LEMMA_P = (2.0, 4.0)  # exponents P of Lemma 6.3 (-)
+E3_LEMMA_K = (0.25, 0.5, 1.0, 2.0)  # scanned constants K_P (-); not specified in the paper
+
+# --- Experiment 4: CIR schemes with polynomial step counts -----------------------
+E4_C_VALUES = (3.0, 5.0, 8.0, 12.0)  # kernel values C_n (-); Theorem 2.3
+E4_THETAS = (0.5, 1.0)  # window depths theta (-); Theorem 2.3
+E4_GAMMA = 0.5  # step-count margin gamma (-); Theorem 2.3, value not specified in the paper
+E4_MAX_STEPS_PAPER = 2**21  # largest N simulated (-); feasibility cap
+E4_MAX_STEPS_RUN = 2**16  # largest N executed (-)
+E4_PATHS_PAPER = 200_000  # paths (-); not specified in the paper
+E4_PATHS_RUN = 20_000  # paths executed (-)
+E4_SUBSTEPS = 2  # CIR sub-steps per cell of the conditional-mean scheme (-); eq (47) approximation
+E4_SUBSTEP_STUDY = (1, 2, 4, 8)  # sub-step refinement study (-)
+E4_M_STAR = 0.5  # Laplace range q <= e^{M* C_n} (-); Theorem 6.8, eq (44)
+E4_Q_POINTS = 12  # points of the q grid (-); numerical choice
+E4_REPAIR_U = (0.0, 0.5, 1.0, 2.0)  # Laplace arguments u of the joint law (-); Corollary 6.10
+
+# --- Experiment 5: signed Euler anti-concentration ----------------------------
+E5_C_VALUES = (3.0, 5.0, 7.0)  # kernel values C_n (-); Corollary 6.2
+E5_THETA = 0.5  # window depth theta (-); Corollary 6.2
+E5_P_VALUES = (0.25, 0.5, 0.9)  # negative-moment orders p in (0,1) (-); Lemma 6.1
+E5_PATHS_PAPER = 1_000_000  # paths (-); not specified in the paper
+E5_PATHS_RUN = 40_000  # paths executed (-)
+E5_MOMENT_STEPS = 1024  # grid of the negative-moment study (-); numerical choice
+E5_RATIOS = (0.1, 0.3, 1.0, 3.0, 10.0)  # N / (C_n^2 / a_n) (-); Corollary 6.2
+E5_MAX_STEPS = 2**15  # largest N simulated (-); feasibility cap
+E5_ZETAS = (0.5, 1.0)  # zeta = lim log(1/h)/C_n of the Wasserstein study (-); eq (35)
+E5_W_ORDERS = (1.0, 2.0)  # Wasserstein orders p (-); Corollary 6.2
+E5_EPS_STAR = 0.25  # margin eps_* of the sufficient mesh (-); Corollary 6.2
+E5_SUFFICIENT_C = (3.0, 4.0, 5.0)  # C_n values with a feasible sufficient mesh (-)
+
+# --- Experiment 6: multilevel level variances ---------------------------------
+E6_C_VALUES = (1.5, 2.0, 2.5)  # kernel values C_n (-); Corollary 2.4
+E6_A_B = ((1.0, 3.0), (1.0, 4.0), (2.0, 4.0))  # window exponents A < B (-); Theorem 7.2
+E6_PATHS_PAPER = 200_000  # coupled paths (-); not specified in the paper
+E6_PATHS_RUN = 40_000  # coupled paths executed (-)
+E6_EXTRA_LEVELS = 1  # levels beyond the window used for the power-law test (-)
+E6_POWER_LAWS = ((0.0, 0.25), (0.0, 0.5), (1.0, 0.5), (2.0, 0.5), (2.0, 1.0))  # candidate (a, beta) of eq (8)
+E6_P0_VALUES = (1.0, 2.0)  # exponents P0 of the level range h <= C_n^{-P0} (-); Corollary 2.4
+E6_EPS_VALUES = (0.1, 0.01)  # target sampling errors eps (-); eq (51)
+
+# --- Experiment 7: terminal splitting stages -----------------------------------
+E7_C_VALUES = (3.0, 5.0, 8.0, 12.0)  # kernel values C_n (-); Theorem 6.12
+E7_THETAS = (0.5, 1.0)  # depths theta_1 < theta_2 (-); Theorem 6.12 part 2
+E7_STEP_COUNTS = (16, 64, 256, 1024)  # subexponential step counts N (-); Theorem 6.12
+E7_PURE_DIFFUSION_DRAWS = 1_000_000  # draws per input of the pure-diffusion check (-)
+E7_MC_PATHS = 40_000  # paths of the frozen-memory and Strang runs (-)
+E7_MC_STEPS = 2048  # steps of the frozen-memory reference run (-); polynomial step count
+
+# --- Experiment 8: local CIR / squared-Bessel estimates -----------------------
+E8_DELTAS = (0.05, 0.1, 0.2, 0.5, 0.9)  # immigration delta in (0,1) (-); Lemma 3.2
+E8_KAPPAS = (0.0, 0.5, 1.0)  # damping kappa in [0, 1] (1/year); Lemma 3.1
+E8_KAPPA_BAR = 1.0  # bound on kappa (1/year); Section 3
+E8_ST_RATIOS = (0.1, 0.25, 0.5, 0.8)  # s/t <= 4/5 (-); Lemma 3.2
+E8_SURVIVAL_PATHS_PAPER = 1_000_000  # paths (-); not specified in the paper
+E8_SURVIVAL_PATHS_RUN = 100_000  # paths executed (-)
+E8_SURVIVAL_SUBSTEPS = (64, 256, 1024)  # exact-transition sub-steps per unit time (-)
+E8_ZERO_TOL = 1e-12  # zero-hit tolerance (state units); numerical choice
+E8_A0_VALUES = (0.0, 0.5, 1.0)  # common-path length a_0 (time); Lemma 3.1
+E8_SEPARATION_STEPS = 1024  # sub-steps per unit time of the separation coupling (-)
+E8_SEPARATION_PATHS = 100_000  # paths of the separation coupling (-)
+E8_GRID_LOG2 = tuple(range(2, 11))  # observation grids M = 2^k (-); Lemma A.1
+E8_FINE_CELLS_PAPER = 2**16  # fine mesh cells (-); not specified in the paper
+E8_FINE_CELLS_RUN = 2**14  # fine mesh cells executed (-)
+E8_GRID_PATHS_PAPER = 1_000_000  # path pairs (-); not specified in the paper
+E8_GRID_PATHS_RUN = 40_000  # path pairs executed (-)
+E8_GRID_KAPPAS = (0.0, 0.5)  # damping of the grid study (1/year); Lemma A.1
+E8_VARTHETA = 0.125  # vartheta of Lemma A.2 (-); eq (53)
+E8_E_PARAM = 0.125 / 16.0  # e = vartheta/16 (-); Lemma A.2
+
+
+def boundary_step_count(exponent: float, c_n: float) -> int:
+    """N = ceil(C_n^exponent), the polynomial step counts of Theorem 2.3."""
+    return int(math.ceil(c_n**exponent))

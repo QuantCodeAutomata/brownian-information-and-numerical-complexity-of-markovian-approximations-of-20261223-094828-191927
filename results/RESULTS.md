@@ -18,12 +18,12 @@ Tables `exp1_*.csv`, figures `exp1_information_*.png`.
 |---|---|---|---|
 | -log E_n(N)/z_n | approaches gamma_T (2 to 2.3) | 3.1 to 14.5 | not reproduced |
 | E_n(ceil(e^{z C_n})) bounded away from 0, basic model, terminal | positive lower envelope | z=0.5: 0.019 to 0.102; z=1: decreases from about 0.012 to 0.002-0.005 | partially reproduced |
-| slope of log E_n(N) in log N at C_n=10 (basic, terminal) | -0.2 (alpha 0.25), -0.23 (alpha 0.4) | -0.65, -0.86 | not reproduced |
+| slope of log E_n(N) in log N at C_n=10 (basic, terminal) | -0.2 (both alpha) | -0.65 (alpha 0.25), -0.86 (alpha 0.4) | not reproduced |
 | log N_n/(C_n log C_n) for eps_n = C_n^{-r} | nu^2 r/(2 b_partial) | 0.005 to 0.60 times the prediction | not reproduced |
 | integrated variance: same constant | gamma_T | slope -0.57 to -0.58 at C_n=10 | not reproduced |
 | independence of lambda (slope at C_n=10) | equal | differs by 1-7% | reproduced for the slopes; the constant itself is not |
-| shift with x_0 (ratio of slopes at C_n=10, terminal) | 1.11 (alpha 0.25), 1.15 (alpha 0.4) | 1.04, 1.21 | partially reproduced |
-| mesh lower bound E_n(N) >= c h^2/(h or eta_n)^{1+2alpha} | c > 0 | smallest ratio over meshes 0.002 or larger | reproduced |
+| shift with x_0 (ratio of slopes at C_n=10, lambda=0) | 1.11 (alpha 0.25), 1.15 (alpha 0.4) | terminal 1.04, 1.21; integrated 1.20, 1.40 | partially reproduced |
+| mesh lower bound E_n(N) >= c h^2/(h or eta_n)^{1+2alpha} | c > 0 | smallest ratio over all meshes and parameter sets 0.0008 | reproduced |
 | coarse-mesh slope in h | 1-2 alpha is what the bound permits at most for h >> eta_n | faster decay than 1-2 alpha, approaching it as C_n grows | partially reproduced |
 
 The local-slope study (`exp1_local_slopes.csv`) does not show the slope reaching -gamma_T/C_n at
@@ -59,19 +59,30 @@ Theorem 5.3 is an upper bound, so a faster observed decay does not contradict it
 | positive limit p_theta(T) | positive limit in C_n | exact values still decreasing: 0.104, 0.046, 0.022, 0.011 (alpha 0.25) | not reproduced over this C_n range |
 | Lemma 6.3 negative-memory bound on the good event | ratio <= 1 | at most 0.979 | reproduced |
 | Corollary 6.5 small-ball envelope | bounded ratio | ratio at most 0.145, decreasing in C_n | reproduced |
+| Lemma 6.3 excursion probability P(min Y < -R) <= K_P h^P, R = 2 C_n^2 h log(1/h) | small | 0 of 40 000 paths for B >= 0.75; up to 1 for B <= 0.5 | partially reproduced |
+
+For alpha = 0.25 and B <= 0.5 the product d_n h lies between 5 and about 110, so the explicit drift
+step is unstable at these C_n; the statements are asymptotic (d_n h tends to 0 only for much
+larger C_n).
 
 ## Polynomial-step preservation of the boundary law by CIR schemes (Theorems 6.6-6.11, Corollary 6.10)
 
 Scheme laws are computed from their exact Laplace transforms; 20 000 sampled paths check them.
-Tables `exp4_*.csv`.
+Tables `exp4_*.csv`, figures `exp4_window_*.png`. C_n in {3,5,8,12}; theta in {0.5, 1} and a_n = C_n^-2.
 
 | Metric | Predicted | Observed | Verdict |
 |---|---|---|---|
-| window probability of both CIR schemes against X_T^n | convergence to the same value | relative differences of a few percent or less (`exp4_window_probabilities.csv`) | reproduced |
-| repair criterion with the scheme's own input | recovers the profile | relative differences below 2% in the rows shown in `exp4_repair_criterion.csv` | reproduced |
+| window probability of both CIR schemes against X_T^n | convergence to the same value | relative differences at most 4.7% | reproduced |
+| signed and positive-part Euler lose the window mass | probability tends to 0 | Euler/X_T^n at C_n=12: at most 0.042 (theta=1); 0.60 to 1.09 (theta=0.5) | partially reproduced |
+| repair criterion with the scheme's own input | recovers the profile | relative differences at most 3.1% (`exp4_repair_criterion.csv`) | reproduced |
 | deterministic immigration fails | collapse | relative difference reaches -100% for large C_n | reproduced |
 | joint coefficients reach their limits (Corollary 6.10) | log S_n / C_n to 0 | -2.25 to -0.58, still far from the limit | not reproduced over this C_n range |
 | sampled and transform values agree | equal | within 1.9 standard errors (`exp4_sampling_checks.csv`) | reproduced |
+| sub-stepped conditional-mean sampling against the ideal transition, 1 to 8 sub-steps | equal | within 2.6 standard errors (`exp4_substep_study.csv`) | reproduced |
+| residual bounds (44) and (45): error divided by sup E\|R\|/C_n | bounded K | at most 0.16 (Laplace), 0.67 (same path), decreasing in C_n | reproduced |
+
+The Euler runs use at most 2^15 steps, fewer than the CIR schemes in the truncated cases; the
+separation of Theorem 2.3 is between polynomial and exponential step counts in the limit.
 
 ## Gaussian anti-concentration, necessary step counts and Wasserstein obstruction for signed Euler (Lemma 6.1, Corollary 6.2)
 
@@ -121,11 +132,18 @@ Tables `exp8_*.csv`, figure `exp8_local_cir.png`.
 | survival probability against the incomplete beta law (kappa = 0) | equal | largest absolute z-score 2.3 | reproduced |
 | two-sided order delta (s/t)^{1-delta/2} | bounded ratio | ratio 0.33 to 1.0 | reproduced |
 | E\|Z1-Z2\| / delta | between c > 0 and 4 | 0.31 to 1.94 | reproduced |
-| L1 grid exponent (lower bound c delta M^{-delta/2}) | slope -delta/2 | -0.035 to -0.043 (delta 0.05), -0.11 (0.2), -0.36 (0.9) against -0.025, -0.1, -0.45 | partially reproduced |
-| square-root exponent (1/2+zeta) delta, small delta | slope about -delta/2 | -0.037 to -0.048 (delta 0.05), -0.38 (delta 0.5), -0.71 (delta 0.9) | partially reproduced |
+| L1 lower bound c delta M^{-delta/2} | ratio bounded below | L1/(delta M^{-delta/2}) at least 0.19 | reproduced |
+| fitted L1 slope, delta >= 0.1 | -delta/2: -0.05, -0.1, -0.25, -0.45 | -0.060 to -0.064, -0.11, -0.22 to -0.23, -0.35 to -0.37 | partially reproduced |
+| fitted L1 slope, delta = 0.05 | -0.025 | -0.028 to -0.043 (up to 72% steeper) | not reproduced |
+| square-root slope on the large-M half, delta = 0.1 and 0.2 | about -0.05, -0.1 | -0.041 to -0.055, -0.10 to -0.11 | partially reproduced |
+| square-root slope over all M, delta <= 0.2 | about -0.025, -0.05, -0.1 | -0.029 to -0.048, -0.073 to -0.074, -0.14 to -0.15 | not reproduced |
 | inequalities (53) | hold | no violations | reproduced |
 
-The theorem covers delta <= delta_zeta only, so the large-delta slopes are outside its range.
+Theorem A.3 covers delta <= delta_zeta only, so the large-delta square-root slopes (-0.35 to -0.38 at
+delta 0.5, -0.68 to -0.72 at delta 0.9) are outside its range. For delta >= 0.1 the slopes fitted on
+the coarse half of the grid are steeper than on the fine half (`exp8_grid_slopes.csv`), so the
+full-range fits are affected by small M. On the large-M half at delta = 0.05 the square-root slopes
+are -0.016 to -0.043; the cause of the remaining difference at delta = 0.05 was not identified.
 
 ## Deviations from the paper
 
@@ -143,8 +161,12 @@ The theorem covers delta <= delta_zeta only, so the large-delta slopes are outsi
   with Laplace inversion; frozen-memory CIR simulation cross-checks it (`exp3_reference.csv`).
 - The drift-implicit square-root proxy in the local-slope study of the first experiment is an
   addition that requires nu^2 C_n <= 4b.
-- Step counts are capped (frozen-memory transform 2^18, conditional-mean transform and signed
-  Euler 2^15), so some prescribed polynomial counts are truncated (columns `N_prescribed`, `N`).
+- Step counts are capped (frozen-memory transform 2^18, conditional-mean transform 2^19, signed
+  and positive-part Euler 2^15), so some prescribed polynomial counts are truncated (columns
+  `N_prescribed`, `N` of `exp4_window_probabilities.csv`). The coupled residual study of (44)-(45)
+  uses at most 2^11 steps.
+- Observation grids of the first experiment are capped at N = 512 cells (proxy mesh M = 2^15), so
+  N = ceil(e^{z C_n}) is truncated for z = 1 and 2 at large C_n.
 - The conditional-mean scheme samples its cell transition with sub-stepped exact CIR transitions.
 - The full Monte Carlo configuration exceeded the replication's time limit. Executed and full
   sizes, with run times of the executed runs and estimates for the full ones (linear scaling in
@@ -155,7 +177,7 @@ The theorem covers delta <= delta_zeta only, so the large-delta slopes are outsi
 | exp1 | 8000 pairs, M=2^15 | 1e5 pairs, M=2^17 | 1.6 h | about 3 days |
 | exp2 | 4000 paths | 1e5 paths | 0.9 h | about 1 day |
 | exp3 | 40 000 paths, N <= 2^17 | 2e5 paths, N <= 2^20 | 0.4 h | about 17 h |
-| exp4 | 20 000 paths, N <= 2^18 | 2e5 paths, N <= 2^21 | 1.1 h | about 11 h |
+| exp4 | 20 000 paths, N <= 2^19 | 2e5 paths, N <= 2^21 | 1.5 h | about 11 h |
 | exp5 | 40 000 paths | 1e6 paths | 0.4 h | about 11 h |
 | exp6 | 1e5 paths, 2e4 pairs | 4e5 paths, 1e5 pairs | 0.9 h | about 4 h |
 | exp7 | 40 000 paths | 1e6 paths | 0.1 h | about 3 h |

@@ -34,6 +34,9 @@ python -m exp.exp1 --full   # large configuration of src/config.py
 ./reproduce.sh              # tests and all experiments
 ```
 
+The experiments take about 8 hours in total on 4 CPUs in the default configuration (run times per
+experiment are listed in `results/RESULTS.md`).
+
 Each experiment writes aggregate tables (`.csv`), a summary (`.json`) and static
 figures (`.png`) named `expN_*` to `results/`.
 

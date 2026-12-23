@@ -14,6 +14,7 @@ where kappa_h = sum_l omega_l (h - phi_l)/rho_l is the weight w_0^(h) of eq (32)
 from typing import NamedTuple
 
 import numpy as np
+from scipy.special import gamma, hyp1f1
 from numba import njit, prange
 
 from src.kernel import Kernel
@@ -190,6 +191,45 @@ def simulate_moments(coef: EulerCoefficients, n_paths: int, seed: int, positive:
         "sigma_increment": sig / size[:, None],
         "block_size": size,
     }
+
+
+def gaussian_negative_moment(mu: np.ndarray, p: float) -> np.ndarray:
+    """E |mu + Z|^{-p}, 0 < p < 1, Z standard normal (Kummer representation)."""
+    if not 0 < p < 1:
+        raise ValueError("p must lie in (0, 1)")
+    x = 0.5 * np.asarray(mu, dtype=float) ** 2
+    a = p / 2.0
+    out = np.empty_like(x)
+    near = x < 50.0
+    k_p = 2.0 ** (-a) * gamma((1.0 - p) / 2.0) / np.sqrt(np.pi)
+    out[near] = k_p * hyp1f1(a, 0.5, -x[near])
+    far = x[~near]
+    out[~near] = np.abs(mu[~near]) ** (-p) * (1.0 + a * (a + 0.5) / far)
+    return out
+
+
+def conditional_negative_moments(coef: EulerCoefficients, n_paths: int, seed: int, p_values: tuple[float, ...],
+                                 r_h: float, indices: tuple[int, ...]) -> dict[int, np.ndarray]:
+    """E (r_h/|Y_j|)^p of the signed scheme with the last Gaussian integrated out exactly.
+
+    For each j >= 2 in ``indices`` returns an array (len(p_values), n_paths) of
+    E[(r_h/|Y_j|)^p | F_{j-1}], whose variance is finite for every p < 1.
+    """
+    if min(indices) < 2 or max(indices) > coef.n_steps:
+        raise ValueError("indices must lie in [2, N]")
+    rng = np.random.default_rng(seed)
+    y = np.full(n_paths, coef.x0)
+    memory = np.zeros((n_paths, coef.gain.size))
+    out = {}
+    for j in range(max(indices)):
+        mean = y + coef.det[j] + coef.lin * y + memory @ coef.gain
+        scale = coef.diff * np.sqrt(np.abs(y) * coef.h)
+        if j + 1 in indices:
+            out[j + 1] = np.stack([(r_h / scale) ** p * gaussian_negative_moment(mean / scale, p)
+                                   for p in p_values])
+        memory = memory * coef.decay + np.outer(y, coef.phi)
+        y = mean + scale * rng.standard_normal(n_paths)
+    return out
 
 
 def response_kernel(kernel: Kernel, n_steps: int, horizon: float) -> np.ndarray:

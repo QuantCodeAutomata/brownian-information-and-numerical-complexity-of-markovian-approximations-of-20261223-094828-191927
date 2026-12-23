@@ -72,14 +72,22 @@ E4_C_VALUES = (3.0, 5.0, 8.0, 12.0)  # kernel values C_n (-); Theorem 2.3
 E4_THETAS = (0.5, 1.0)  # window depths theta (-); Theorem 2.3
 E4_GAMMA = 0.5  # step-count margin gamma (-); Theorem 2.3, value not specified in the paper
 E4_MAX_STEPS_FULL = 2**21  # largest N simulated (-); feasibility cap
-E4_MAX_STEPS_RUN = 2**16  # largest N executed (-)
+E4_MAX_STEPS_RUN = 2**18  # largest N of the frozen-memory transform executed (-)
+E4_COND_MAX_STEPS = 2**15  # largest N of the conditional-mean transform (-); memory cap
+E4_EULER_MAX_STEPS = 2**15  # largest N of the sampled Euler comparison (-); feasibility cap
+E4_CHECK_C = (3.0, 5.0)  # C_n values of the sampling cross-checks (-)
+E4_CHECK_ALPHA = 0.40  # alpha of the sampling cross-checks (-)
+E4_CHECK_PATHS = 40_000  # paths of the sampling cross-checks (-)
+E4_RESIDUAL_C = (3.0, 5.0, 8.0)  # C_n values of the residual bounds (44)-(45) (-)
+E4_RESIDUAL_MAX_STEPS = 2**11  # largest N of the coupled residual runs (-); feasibility cap
+E4_RESIDUAL_SUBSTEPS = 4  # sub-mesh cells per scheme cell in the coupled runs (-)
+E4_RESIDUAL_PATHS = 4_000  # paths of the coupled residual runs (-)
 E4_PATHS_FULL = 200_000  # paths (-); not specified in the paper
 E4_PATHS_RUN = 20_000  # paths executed (-)
 E4_SUBSTEPS = 2  # CIR sub-steps per cell of the conditional-mean scheme (-); eq (47) approximation
 E4_SUBSTEP_STUDY = (1, 2, 4, 8)  # sub-step refinement study (-)
 E4_M_STAR = 0.5  # Laplace range q <= e^{M* C_n} (-); Theorem 6.8, eq (44)
 E4_Q_POINTS = 12  # points of the q grid (-); numerical choice
-E4_REPAIR_U = (0.0, 0.5, 1.0, 2.0)  # Laplace arguments u of the joint law (-); Corollary 6.10
 
 # --- Experiment 5: signed Euler anti-concentration ----------------------------
 E5_C_VALUES = (3.0, 5.0, 7.0)  # kernel values C_n (-); Corollary 6.2
@@ -88,29 +96,37 @@ E5_P_VALUES = (0.25, 0.5, 0.9)  # negative-moment orders p in (0,1) (-); Lemma 6
 E5_PATHS_FULL = 1_000_000  # paths (-); not specified in the paper
 E5_PATHS_RUN = 40_000  # paths executed (-)
 E5_MOMENT_STEPS = 1024  # grid of the negative-moment study (-); numerical choice
-E5_RATIOS = (0.1, 0.3, 1.0, 3.0, 10.0)  # N / (C_n^2 / a_n) (-); Corollary 6.2
+E5_RATIOS = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0)  # N / (C_n^2 / a_n) (-); Corollary 6.2
 E5_MAX_STEPS = 2**15  # largest N simulated (-); feasibility cap
 E5_ZETAS = (0.5, 1.0)  # zeta = lim log(1/h)/C_n of the Wasserstein study (-); eq (35)
 E5_W_ORDERS = (1.0, 2.0)  # Wasserstein orders p (-); Corollary 6.2
 E5_EPS_STAR = 0.25  # margin eps_* of the sufficient mesh (-); Corollary 6.2
 E5_SUFFICIENT_C = (3.0, 4.0, 5.0)  # C_n values with a feasible sufficient mesh (-)
+E5_THRESHOLD_FRACTION = 0.5  # window mass, as a fraction of P(X <= a), that defines N_* (-); numerical choice
+E5_W_C_VALUES = (3.0, 5.0, 7.0, 9.0)  # kernel values C_n of the Wasserstein study (-)
+E5_REFERENCE_STEPS = 2**12  # frozen-memory steps of the reference sample of X_T^n (-)
 
 # --- Experiment 6: multilevel level variances ---------------------------------
 E6_C_VALUES = (1.5, 2.0, 2.5)  # kernel values C_n (-); Corollary 2.4
 E6_A_B = ((1.0, 3.0), (1.0, 4.0), (2.0, 4.0))  # window exponents A < B (-); Theorem 7.2
-E6_PATHS_FULL = 200_000  # coupled paths (-); not specified in the paper
-E6_PATHS_RUN = 40_000  # coupled paths executed (-)
+E6_PATHS_FULL = 400_000  # coupled paths (-); not specified in the paper
+E6_PATHS_RUN = 100_000  # coupled paths executed (-)
 E6_EXTRA_LEVELS = 1  # levels beyond the window used for the power-law test (-)
 E6_POWER_LAWS = ((0.0, 0.25), (0.0, 0.5), (1.0, 0.5), (2.0, 0.5), (2.0, 1.0))  # candidate (a, beta) of eq (8)
 E6_P0_VALUES = (1.0, 2.0)  # exponents P0 of the level range h <= C_n^{-P0} (-); Corollary 2.4
 E6_EPS_VALUES = (0.1, 0.01)  # target sampling errors eps (-); eq (51)
+E6_BRIDGE_PAIRS_FULL = 100_000  # path pairs of the conditional-variance estimator (-); not specified in the paper
+E6_BRIDGE_PAIRS_RUN = 20_000  # path pairs executed (-)
 
 # --- Experiment 7: terminal splitting stages -----------------------------------
 E7_C_VALUES = (3.0, 5.0, 8.0, 12.0)  # kernel values C_n (-); Theorem 6.12
 E7_THETAS = (0.5, 1.0)  # depths theta_1 < theta_2 (-); Theorem 6.12 part 2
 E7_STEP_COUNTS = (16, 64, 256, 1024)  # subexponential step counts N (-); Theorem 6.12
 E7_PURE_DIFFUSION_DRAWS = 1_000_000  # draws per input of the pure-diffusion check (-)
-E7_MC_PATHS = 40_000  # paths of the frozen-memory and Strang runs (-)
+E7_MC_PATHS = 40_000  # paths of the frozen-memory runs executed (-)
+E7_MC_PATHS_FULL = 1_000_000  # paths of the frozen-memory runs (-); not specified in the paper
+E7_STRANG_PATHS = 10_000  # paths of the Strang runs executed (-)
+E7_STRANG_PATHS_FULL = 100_000  # paths of the Strang runs (-); not specified in the paper
 E7_MC_STEPS = 2048  # steps of the frozen-memory reference run (-); polynomial step count
 
 # --- Experiment 8: local CIR / squared-Bessel estimates -----------------------
@@ -129,10 +145,14 @@ E8_GRID_LOG2 = tuple(range(2, 11))  # observation grids M = 2^k (-); Lemma A.1
 E8_FINE_CELLS_FULL = 2**16  # fine mesh cells (-); not specified in the paper
 E8_FINE_CELLS_RUN = 2**14  # fine mesh cells executed (-)
 E8_GRID_PATHS_FULL = 1_000_000  # path pairs (-); not specified in the paper
-E8_GRID_PATHS_RUN = 40_000  # path pairs executed (-)
+E8_GRID_PATHS_RUN = 20_000  # path pairs executed (-)
 E8_GRID_KAPPAS = (0.0, 0.5)  # damping of the grid study (1/year); Lemma A.1
 E8_VARTHETA = 0.125  # vartheta of Lemma A.2 (-); eq (53)
 E8_E_PARAM = 0.125 / 16.0  # e = vartheta/16 (-); Lemma A.2
+E8_EPSILON = 0.1  # relative variation eps of the sinusoidal immigration (-); eps_0 not specified in the paper
+E8_HITTING_STARTS = (0.1, 1.0, 5.0)  # starting states z of the hitting-time law (-); Lemma 3.2 proof
+E8_TRIAL_WIDTHS = (1 / 8, 1 / 32, 1 / 128)  # cell widths h = 1/M of the regeneration trial (-); eq (52)
+E8_TRIAL_SUBSTEPS = 256  # sub-steps of one regeneration cell (-); numerical choice
 
 
 def boundary_step_count(exponent: float, c_n: float) -> int:

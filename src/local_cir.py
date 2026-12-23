@@ -153,6 +153,33 @@ def initial_separation(delta: float, kappa: float, a0: float, steps_per_unit: in
     return float(means[0, 0]), float(errors[0, 0])
 
 
+def trial_statistics(delta: float, kappa: float, h: float, n_sub: int, n_pairs: int,
+                     seed: int) -> tuple[float, float]:
+    """E |Z1 - Z2| after one regeneration cell [0, h] and P(S_0) of eq (52).
+
+    The pair starts at a common zero and uses independent bridges conditional on
+    the common cell increment; S_0 is the survival of the upper state on [h, 1]
+    under common noise, integrated exactly from its value at h.
+    """
+    if not 0 < delta < 2 or not 0 < h < 1 or n_sub < 1 or n_pairs < 2:
+        raise ValueError("invalid trial parameters")
+    rng = np.random.default_rng(seed)
+    dt = h / n_sub
+    first = np.sqrt(dt) * rng.standard_normal((n_sub, n_pairs))
+    second = np.sqrt(dt) * rng.standard_normal((n_sub, n_pairs))
+    second += (first.sum(axis=0) - second.sum(axis=0)) / n_sub
+    states = []
+    for increments in (first, second):
+        z = np.zeros(n_pairs)
+        for dw in increments:
+            positive = np.maximum(z, 0.0)
+            z = z + (delta - kappa * positive) * dt + 2.0 * np.sqrt(positive) * dw
+        states.append(np.maximum(z, 0.0))
+    upper = np.maximum(*states)
+    survival = gammainc(1.0 - delta / 2.0, upper / (2.0 * besq_clock(kappa, 1.0 - h)))
+    return float(np.mean(np.abs(states[0] - states[1]))), float(np.mean(survival))
+
+
 def grid_information(immigration: np.ndarray, kappa: float, cells: list[int], n_pairs: int, seed: int,
                      n_chunks: int = 64) -> dict[str, np.ndarray]:
     """Coupling statistics on [0, 1] observed on uniform grids of M ``cells``.
@@ -171,8 +198,8 @@ def grid_information(immigration: np.ndarray, kappa: float, cells: list[int], n_
 
 def subsolution_values(x: np.ndarray, y: np.ndarray, p: float, e: float) -> tuple[np.ndarray, ...]:
     """Lower bound, F(x, y) = x^p (1-r)^2 / (1-r+e), upper bound of (53), 0 <= y <= x, x > 0."""
-    r = y / x
-    values = x**p * (1.0 - r) ** 2 / (1.0 - r + e)
+    z = (x - y) / x  # 1 - r from the exact difference; the upper bound is tight as r -> 1
+    values = x**p * z**2 / (z + e)
     lower = x ** (p - 2.0) * (x - y) ** 2 / (1.0 + e)
-    upper = 4.0 / e * x ** (p - 1.0) * (np.sqrt(x) - np.sqrt(y)) ** 2
+    upper = 4.0 / e * x ** (p - 1.0) * ((x - y) / (np.sqrt(x) + np.sqrt(y))) ** 2
     return lower, values, upper

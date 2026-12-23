@@ -25,16 +25,21 @@ def _run(dw, det, lin, gain, decay, phi, diff, x0, h, positive, p):
 
 
 @njit(cache=True, fastmath=True)
-def _bridge_copy(dw1, cell, xi, dw2):
-    """Fill ``dw2`` with an independent bridge sharing the cell sums of ``dw1``."""
-    for start in range(0, dw1.size, cell):
+def _bridge_copy(dw1, n_cells, xi, dw2):
+    """Fill ``dw2`` with an independent bridge sharing the cell sums of ``dw1``.
+
+    Cell i consists of the fine steps [i M // N, (i + 1) M // N).
+    """
+    for i in range(n_cells):
+        first = i * dw1.size // n_cells
+        last = (i + 1) * dw1.size // n_cells
         total1 = 0.0
         total_xi = 0.0
-        for k in range(start, start + cell):
+        for k in range(first, last):
             total1 += dw1[k]
             total_xi += xi[k]
-        shift = (total1 - total_xi) / cell
-        for k in range(start, start + cell):
+        shift = (total1 - total_xi) / (last - first)
+        for k in range(first, last):
             dw2[k] = xi[k] + shift
 
 
@@ -71,19 +76,20 @@ def bridge_conditional_error(coef: EulerCoefficients, observation_cells: list[in
 
     Parameters
     ----------
-    observation_cells : numbers N of observation cells; each must divide the
-        number of fine steps of ``coef``.
+    observation_cells : numbers N of observation cells.  When N does not divide
+        the number M of fine steps, the cell lengths differ by one fine step (a
+        deterministic partition, covered by Theorem 2.1).
     n_pairs : number of path pairs.
 
     Returns ``terminal``, ``terminal_se``, ``integrated`` and ``integrated_se``,
     one entry per N.
     """
     n_fine = coef.n_steps
-    if any(n < 1 or n_fine % n for n in observation_cells):
-        raise ValueError("each observation grid must divide the fine mesh")
+    if any(n < 1 or n > n_fine for n in observation_cells):
+        raise ValueError("observation grids must have between 1 and M cells")
     if n_pairs < 2:
         raise ValueError("at least two path pairs are required")
-    cells = np.array([n_fine // n for n in observation_cells], dtype=np.int64)
+    cells = np.array(observation_cells, dtype=np.int64)
     bounds = chunk_bounds(n_pairs, n_chunks)
     sums = np.zeros((bounds.size - 1, cells.size, 4))
     _bridge_kernel(coef.det, coef.lin, coef.gain, coef.decay, coef.phi, coef.diff, coef.x0, coef.h,

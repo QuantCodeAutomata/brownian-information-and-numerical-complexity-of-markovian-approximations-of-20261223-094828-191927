@@ -66,7 +66,9 @@ def test_bridge_error_properties(kernel_small) -> None:
     var = np.var(simulate_paths(coef, 40000, 9, True)["terminal"])
     assert out["terminal"][0] < var
     with pytest.raises(ValueError):
-        bridge_conditional_error(coef, [3], 100, 1)
+        bridge_conditional_error(coef, [257], 100, 1)
+    uneven = bridge_conditional_error(coef, [3], 2000, 5)
+    assert out["terminal"][1] < uneven["terminal"][0] < out["terminal"][0]
 
 
 def test_coupled_hierarchy_reference_error_decreases(kernel_small) -> None:

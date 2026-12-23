@@ -27,8 +27,15 @@ Tables `exp1_*.csv`, figures `exp1_information_*.png`.
 | coarse-mesh slope in h | 1-2 alpha is what the bound permits at most for h >> eta_n | faster decay than 1-2 alpha, approaching it as C_n grows | partially reproduced |
 
 The local-slope study (`exp1_local_slopes.csv`) does not show the slope reaching -gamma_T/C_n at
-finer observation grids, also with the drift-implicit proxy. The cause of the gap was not
-identified. The proxy bias is visible at the finest observation grids
+finer observation grids, also with the drift-implicit proxy.
+
+`exp1_linear_bridge.csv` sets E_n(N) against the bridge variance that the variation of k_n inside
+the cells alone produces when the diffusion coefficient is frozen (basic model, terminal variance,
+evaluated as a deterministic integral). At C_n = 10 and alpha = 0.25 this part is 53-70% of E_n(N)
+for 16 <= N <= 512, so the measured decay there largely reflects the resolution of the kernel,
+which is not the regime N^{-gamma_T/C_n} of Corollary 2.2. At alpha = 0.4 and C_n = 10 its share
+falls to 5% at N = 512, and at small C_n to a few percent, so it does not account for the gap
+there. The cause of the gap was not identified. The proxy bias is visible at the finest observation grids
 (`exp1_proxy_refinement.csv`: up to about 40% between M = 2^15 and 2^16 at N = 1024, which is
 outside the grids N <= 512 of the main tables).
 
@@ -143,7 +150,8 @@ Theorem A.3 covers delta <= delta_zeta only, so the large-delta square-root slop
 delta 0.5, -0.68 to -0.72 at delta 0.9) are outside its range. For delta >= 0.1 the slopes fitted on
 the coarse half of the grid are steeper than on the fine half (`exp8_grid_slopes.csv`), so the
 full-range fits are affected by small M. On the large-M half at delta = 0.05 the square-root slopes
-are -0.016 to -0.043; the cause of the remaining difference at delta = 0.05 was not identified.
+are -0.016 to -0.043 and the L1 slopes -0.019 to -0.042; the cause of the remaining differences at
+delta = 0.05 was not identified.
 
 ## Deviations from the paper
 
@@ -155,8 +163,8 @@ are -0.016 to -0.043; the cause of the remaining difference at delta = 0.05 was 
   (`exp1_kernel_conditions.csv`), so condition (1) of the paper is met only approximately.
 - Scheme (31) integrates the deterministic input and the memory term exactly over each cell.
 - Conditional variances use two conditionally independent Brownian bridges, as in the proof of
-  Lemma 3.1. The antithetic bridge 2G/m - dW of the experiment description is not conditionally
-  independent and doubles the estimate for linear functionals.
+  Lemma 3.1. An antithetic second bridge 2G/m - dW is not conditionally independent of the first
+  and doubles the estimate for linear functionals.
 - Reference laws of X_T^n and of the CIR schemes use the backward Riccati system (Theorem 6.4)
   with Laplace inversion; frozen-memory CIR simulation cross-checks it (`exp3_reference.csv`).
 - The drift-implicit square-root proxy in the local-slope study of the first experiment is an

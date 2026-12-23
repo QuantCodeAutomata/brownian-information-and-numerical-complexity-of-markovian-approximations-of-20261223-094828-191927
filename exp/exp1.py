@@ -7,7 +7,7 @@ import numpy as np
 
 from src import config
 from src.coupling import bridge_conditional_error
-from src.kernel import admissibility_report, boundary_constant, ell_value
+from src.kernel import admissibility_report, boundary_constant, ell_value, frozen_bridge_variance
 from src.reporting import (fit_slope, kernel_for, new_figure, parse_full_flag, save_figure, write_summary,
                            write_table)
 from src.schemes import euler_coefficients
@@ -49,6 +49,19 @@ def error_table(n_fine: int, n_pairs: int) -> tuple[list[dict], list[dict]]:
                     rows.append(row)
                 print(f"alpha={alpha} C={c_n} x0={x0} lam={lam}: {time.time() - start:.1f}s", flush=True)
     return rows, kernels
+
+
+def linear_bridge_rows(rows: list[dict]) -> list[dict]:
+    """Frozen-coefficient bridge variance next to E_n(N) on every grid of the basic model."""
+    out = []
+    for row in rows:
+        if row["x0"] == 0 and row["lambda"] == 0:
+            kernel = kernel_for(row["alpha"], row["C_n"])
+            variance = frozen_bridge_variance(kernel, int(row["N"]), config.B_DRIFT, config.HORIZON, config.NU)
+            out.append({"alpha": row["alpha"], "C_n": row["C_n"], "N": int(row["N"]),
+                        "E_terminal": row["E_terminal"], "frozen_bridge_variance": variance,
+                        "ratio": variance / row["E_terminal"]})
+    return out
 
 
 def select(rows: list[dict], **keys: float) -> list[dict]:
@@ -195,6 +208,7 @@ def main() -> None:
     write_table("exp1_kernel_conditions", kernels)
     write_table("exp1_errors", rows)
     write_table("exp1_fixed_z", z_rows)
+    write_table("exp1_linear_bridge", linear_bridge_rows(rows))
     write_table("exp1_slopes", slope_rows)
     write_table("exp1_minimal_counts", count_rows)
     write_table("exp1_proxy_refinement", proxy_study(n_fine))

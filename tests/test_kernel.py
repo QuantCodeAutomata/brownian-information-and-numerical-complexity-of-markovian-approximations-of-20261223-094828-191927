@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.integrate import quad
 
 from src import config
 from src.kernel import (
@@ -9,6 +10,7 @@ from src.kernel import (
     boundary_constant,
     build_kernel,
     ell_value,
+    frozen_bridge_variance,
     kernel_value,
     laplace_kernel,
     memory_value,
@@ -64,3 +66,17 @@ def test_boundary_constant() -> None:
 def test_invalid_kernel_rejected() -> None:
     with pytest.raises(ValueError):
         build_kernel(0.25, -1.0, config.KERNEL_DELTA, config.KERNEL_LAMBDA_MIN)
+
+
+def test_frozen_bridge_variance_matches_quadrature() -> None:
+    kernel = build_kernel(0.25, 3.0, config.KERNEL_DELTA, config.KERNEL_LAMBDA_MIN)
+    n_cells, h = 4, 0.25
+    expected = 0.0
+    for cell in range(n_cells):
+        start, stop = cell * h, (cell + 1) * h
+        value = lambda s: float(kernel_value(kernel, np.array([1.0 - s]))[0])
+        first = quad(value, start, stop)[0]
+        square = quad(lambda s: value(s) ** 2, start, stop)[0]
+        mean_x = np.sum(kernel.w / kernel.lam * -np.expm1(-kernel.lam * (start + stop) / 2))
+        expected += mean_x * (square - first**2 / h)
+    assert frozen_bridge_variance(kernel, n_cells, 1.0, 1.0, 1.0) == pytest.approx(expected, rel=1e-8)

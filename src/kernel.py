@@ -130,6 +130,25 @@ def ell_value(kernel: Kernel, t: np.ndarray) -> np.ndarray:
     return 1.0 / kernel.khat0 + decay @ (kernel.omega / kernel.rho) / kernel.c_n
 
 
+def frozen_bridge_variance(kernel: Kernel, n_cells: int, b: float, horizon: float, nu: float) -> float:
+    """Bridge variance of X_T^n given the grid values with the diffusion coefficient frozen.
+
+    Basic model (x_0 = lambda = 0): nu^2 sum_cells E[X] int_cell (k_n(T-s) - cell mean)^2 ds, with
+    E[X_s] = b int_0^s k_n taken at the cell midpoint. It is the part of E Var(X_T^n | G_N) due to
+    the variation of the kernel inside the cells, without the error of sqrt(X) itself.
+    """
+    lam, w, h = kernel.lam, kernel.w, horizon / n_cells
+    lower = horizon - h * np.arange(1, n_cells + 1)
+    midpoint = h * (np.arange(n_cells) + 0.5)
+    mean_x = b * -np.expm1(-np.outer(midpoint, lam)) @ (w / lam)
+    first = (np.exp(-np.outer(lower, lam)) * -np.expm1(-lam * h)) @ (w / lam)
+    rates = lam[:, None] + lam[None, :]
+    pair = np.outer(w, w) * -np.expm1(-rates * h) / rates
+    decay = np.exp(-np.outer(lower, lam))
+    square = np.einsum("ci,ij,cj->c", decay, pair, decay)
+    return float(nu**2 * np.sum(mean_x * (square - first**2 / h)))
+
+
 def limit_resolvent_density(alpha: float, t: float) -> float:
     """L(t) = t^{alpha-1} / (Gamma(alpha) Gamma(1-alpha))."""
     return float(t ** (alpha - 1.0) / (gamma(alpha) * gamma(1.0 - alpha)))

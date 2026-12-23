@@ -1,0 +1,17 @@
+alpha,C_n,reference,N,p_window,ci_low,ci_high
+0.25,4,exact_transform,,0.104313,,
+0.25,4,frozen_memory_cir,16384,0.10445,0.101491,0.107485
+0.25,6,exact_transform,,0.0461703,,
+0.25,6,frozen_memory_cir,16384,0.045125,0.043134,0.0472033
+0.25,8,exact_transform,,0.0218648,,
+0.25,8,frozen_memory_cir,16384,0.021075,0.0197127,0.0225293
+0.25,10,exact_transform,,0.011318,,
+0.25,10,frozen_memory_cir,16384,0.0104,0.00945176,0.0114423
+0.4,4,exact_transform,,0.148315,,
+0.4,4,frozen_memory_cir,1024,0.148125,0.144678,0.15164
+0.4,6,exact_transform,,0.104419,,
+0.4,6,frozen_memory_cir,7776,0.1035,0.100553,0.106523
+0.4,8,exact_transform,,0.0781817,,
+0.4,8,frozen_memory_cir,16384,0.078475,0.0758799,0.0811511
+0.4,10,exact_transform,,0.0612803,,
+0.4,10,frozen_memory_cir,16384,0.062575,0.0602432,0.0649908

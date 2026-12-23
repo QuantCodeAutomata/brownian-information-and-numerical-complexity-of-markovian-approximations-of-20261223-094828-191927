@@ -9,18 +9,21 @@ conditionally independent bridges inside the cells (proof of Lemma 3.1, Lemma A.
 import numpy as np
 from numba import njit, prange
 
-from src.schemes import EulerCoefficients, chunk_bounds, euler_step, sigma0
+from src.schemes import EulerCoefficients, chunk_bounds, euler_step, implicit_sqrt_step, sigma0
 
 
 @njit(cache=True, fastmath=True)
-def _run(dw, det, lin, gain, decay, phi, diff, x0, h, positive, p):
+def _run(dw, det, lin, gain, decay, phi, diff, x0, h, damping, positive, implicit, p):
     """Terminal value and left Riemann sum of one path driven by ``dw``."""
     p[:] = 0.0
     y = x0
     integral = 0.0
     for j in range(det.size):
         integral += y
-        y = euler_step(y, p, det[j], lin, gain, decay, phi, diff * sigma0(y, positive) * dw[j])
+        if implicit:
+            y = implicit_sqrt_step(y, p, det[j], lin, gain, decay, phi, damping, diff, h, dw[j])
+        else:
+            y = euler_step(y, p, det[j], lin, gain, decay, phi, diff * sigma0(y, positive) * dw[j])
     return y, integral * h
 
 
@@ -44,7 +47,8 @@ def _bridge_copy(dw1, n_cells, xi, dw2):
 
 
 @njit(cache=True, fastmath=True, parallel=True)
-def _bridge_kernel(det, lin, gain, decay, phi, diff, x0, h, positive, cells, bounds, seed, sums):
+def _bridge_kernel(det, lin, gain, decay, phi, diff, x0, h, damping, positive, implicit, cells, bounds,
+                   seed, sums):
     n_steps = det.size
     for c in prange(bounds.size - 1):
         np.random.seed(seed + c)
@@ -56,12 +60,12 @@ def _bridge_kernel(det, lin, gain, decay, phi, diff, x0, h, positive, cells, bou
         for i in range(bounds[c], bounds[c + 1]):
             for j in range(n_steps):
                 dw1[j] = sq * np.random.standard_normal()
-            y1, a1 = _run(dw1, det, lin, gain, decay, phi, diff, x0, h, positive, p)
+            y1, a1 = _run(dw1, det, lin, gain, decay, phi, diff, x0, h, damping, positive, implicit, p)
             for level in range(cells.size):
                 for j in range(n_steps):
                     xi[j] = sq * np.random.standard_normal()
                 _bridge_copy(dw1, cells[level], xi, dw2)
-                y2, a2 = _run(dw2, det, lin, gain, decay, phi, diff, x0, h, positive, p)
+                y2, a2 = _run(dw2, det, lin, gain, decay, phi, diff, x0, h, damping, positive, implicit, p)
                 sx = 0.5 * (y1 - y2) ** 2
                 sa = 0.5 * (a1 - a2) ** 2
                 sums[c, level, 0] += sx
@@ -71,7 +75,8 @@ def _bridge_kernel(det, lin, gain, decay, phi, diff, x0, h, positive, cells, bou
 
 
 def bridge_conditional_error(coef: EulerCoefficients, observation_cells: list[int], n_pairs: int,
-                             seed: int, positive: bool = True, n_chunks: int = 64) -> dict[str, np.ndarray]:
+                             seed: int, positive: bool = True, n_chunks: int = 64,
+                             implicit: bool = False) -> dict[str, np.ndarray]:
     """E Var(Y_T | G_N) and E Var(A_T | G_N) of the fine scheme ``coef``.
 
     Parameters
@@ -80,6 +85,7 @@ def bridge_conditional_error(coef: EulerCoefficients, observation_cells: list[in
         the number M of fine steps, the cell lengths differ by one fine step (a
         deterministic partition, covered by Theorem 2.1).
     n_pairs : number of path pairs.
+    implicit : use the drift-implicit square-root step instead of the Euler step.
 
     Returns ``terminal``, ``terminal_se``, ``integrated`` and ``integrated_se``,
     one entry per N.
@@ -90,10 +96,12 @@ def bridge_conditional_error(coef: EulerCoefficients, observation_cells: list[in
     if n_pairs < 2:
         raise ValueError("at least two path pairs are required")
     cells = np.array(observation_cells, dtype=np.int64)
+    if implicit and coef.det.min() < 0.25 * coef.diff**2 * coef.h:
+        raise ValueError("the drift-implicit step needs a cell input of at least nu^2 C_n^2 h / 4")
     bounds = chunk_bounds(n_pairs, n_chunks)
     sums = np.zeros((bounds.size - 1, cells.size, 4))
     _bridge_kernel(coef.det, coef.lin, coef.gain, coef.decay, coef.phi, coef.diff, coef.x0, coef.h,
-                   positive, cells, bounds, seed, sums)
+                   coef.damping, positive, implicit, cells, bounds, seed, sums)
     total = sums.sum(axis=0) / n_pairs
     se = lambda m1, m2: np.sqrt(np.maximum(m2 - m1**2, 0.0) / (n_pairs - 1))
     return {

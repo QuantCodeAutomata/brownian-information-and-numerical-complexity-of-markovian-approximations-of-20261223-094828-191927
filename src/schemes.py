@@ -31,6 +31,7 @@ class EulerCoefficients(NamedTuple):
     phi: np.ndarray  # (1 - e^{-rho_l h}) / rho_l
     diff: float  # nu C_n
     x0: float
+    damping: float  # a h with a = d_n + lambda C_n
 
     @property
     def n_steps(self) -> int:
@@ -65,7 +66,7 @@ def euler_coefficients(kernel: Kernel, n_steps: int, horizon: float, b: float, x
             det[block:block + 4096] += x0 * np.exp(-np.outer(starts[block:block + 4096], rho)) @ amplitude
     kappa_h = float(np.sum(omega * _cell_weight(rho, h)))
     return EulerCoefficients(h=h, det=det, lin=-a * h + kappa_h, gain=omega * phi,
-                             decay=np.exp(-rho * h), phi=phi, diff=nu * c_n, x0=x0)
+                             decay=np.exp(-rho * h), phi=phi, diff=nu * c_n, x0=x0, damping=a * h)
 
 
 @njit(cache=True, fastmath=True, inline="always")
@@ -85,6 +86,25 @@ def euler_step(y: float, p: np.ndarray, det_j: float, lin: float, gain: np.ndarr
         mem += gain[l] * p[l]
         p[l] = decay[l] * p[l] + phi[l] * y
     return y + det_j + lin * y + mem + noise
+
+
+@njit(cache=True, fastmath=True, inline="always")
+def implicit_sqrt_step(y: float, p: np.ndarray, det_j: float, lin: float, gain: np.ndarray,
+                       decay: np.ndarray, phi: np.ndarray, damping: float, diff: float,
+                       h: float, db: float) -> float:
+    """Drift-implicit step for sqrt(Y) with the cell input and memory of scheme (31).
+
+    Alfonsi's scheme; nonnegative whenever the cell input is at least nu^2 C_n^2 h / 4,
+    which holds for the basic model if nu^2 C_n <= 4 b.
+    """
+    cell_input = det_j + (lin + damping) * y
+    for l in range(p.size):
+        cell_input += gain[l] * p[l]
+        p[l] = decay[l] * p[l] + phi[l] * y
+    z = np.sqrt(y) + 0.5 * diff * db
+    lead = 1.0 + 0.5 * damping
+    root = (z + np.sqrt(z * z + 2.0 * lead * (cell_input - 0.25 * diff * diff * h))) / (2.0 * lead)
+    return root * root
 
 
 def chunk_bounds(n_paths: int, n_chunks: int) -> np.ndarray:

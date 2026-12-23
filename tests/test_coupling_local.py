@@ -1,9 +1,12 @@
 """Brownian couplings and the local CIR estimates of Section 3 / Appendix A."""
 
+import math
+
 import numpy as np
 import pytest
 
 from src.coupling import _bridge_copy, bridge_conditional_error, coupled_hierarchy
+from src.kernel import build_kernel
 from src.local_cir import (grid_information, hitting_time_check, initial_separation, subsolution_values,
                            survival_analytic, survival_monte_carlo)
 from src.schemes import euler_coefficients
@@ -76,3 +79,19 @@ def test_subsolution_bounds_of_lemma_a2():
     for delta in (0.05, 0.5, 0.9):
         lower, value, upper = subsolution_values(x, x * r, 1 + 0.125 * delta, e)
         assert np.all(lower <= value * (1 + 1e-9)) and np.all(value <= upper * (1 + 1e-9))
+
+
+def test_drift_implicit_proxy_is_nonnegative_and_matches_euler_on_coarse_grids(kernel_rough):
+    coef = euler_coefficients(kernel_rough, 1024, 1.0, 1.0, 0.0, 0.0, 1.0)
+    euler = bridge_conditional_error(coef, [1, 8], 4000, seed=11)
+    implicit = bridge_conditional_error(coef, [1, 8], 4000, seed=11, implicit=True)
+    for i in range(2):
+        tolerance = 4 * math.hypot(euler["terminal_se"][i], implicit["terminal_se"][i])
+        assert abs(euler["terminal"][i] - implicit["terminal"][i]) < tolerance + 0.05 * euler["terminal"][i]
+    assert np.all(np.isfinite(implicit["terminal"]))
+
+
+def test_drift_implicit_proxy_requires_enough_immigration(kernel_small):
+    coef = euler_coefficients(build_kernel(0.25, 6.0, 0.5, 1e-3), 64, 1.0, 1.0, 0.0, 0.0, 1.0)
+    with pytest.raises(ValueError):
+        bridge_conditional_error(coef, [1], 10, seed=1, implicit=True)

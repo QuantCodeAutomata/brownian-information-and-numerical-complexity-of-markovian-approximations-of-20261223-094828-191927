@@ -134,10 +134,15 @@ def proxy_study(n_fine: int) -> list[dict]:
     return rows
 
 
-def local_slope_study() -> list[dict]:
-    """Local slopes d log E_n(N) / d log N between consecutive grids, for two proxy meshes."""
+def local_slope_study(implicit: bool) -> list[dict]:
+    """Local slopes d log E_n(N) / d log N between consecutive grids, for two proxy meshes.
+
+    ``implicit`` replaces the positive-part Euler proxy by the drift-implicit square-root
+    proxy, defined for nu^2 C_n <= 4 b.
+    """
     rows = []
     cells = list(config.E1_LOCAL_CELLS)
+    proxy = "drift-implicit" if implicit else "positive-part Euler"
     for alpha in config.ALPHAS:
         for c_n in config.E1_LOCAL_C:
             kernel = kernel_for(alpha, c_n)
@@ -145,15 +150,15 @@ def local_slope_study() -> list[dict]:
             for level in config.E1_LOCAL_MESH_LOG2:
                 coef = euler_coefficients(kernel, 2**level, config.HORIZON, config.B_DRIFT, 0.0, 0.0, config.NU)
                 out = bridge_conditional_error(coef, cells, config.E1_LOCAL_PAIRS, config.SEED + 7,
-                                               n_chunks=config.N_CHUNKS)
+                                               n_chunks=config.N_CHUNKS, implicit=implicit)
                 for target in TARGETS:
                     for i in range(len(cells) - 1):
                         slope = math.log(out[target][i + 1] / out[target][i]) / math.log(cells[i + 1] / cells[i])
-                        rows.append({"alpha": alpha, "C_n": c_n, "target": target, "M": 2**level,
+                        rows.append({"proxy": proxy, "alpha": alpha, "C_n": c_n, "target": target, "M": 2**level,
                                      "N_low": cells[i], "N_high": cells[i + 1], "E_low": out[target][i],
                                      "E_high": out[target][i + 1], "local_slope": slope,
                                      "predicted_slope": -gamma_t / c_n})
-            print(f"local slopes alpha={alpha} C={c_n} done", flush=True)
+            print(f"local slopes {proxy} alpha={alpha} C={c_n} done", flush=True)
     return rows
 
 
@@ -193,7 +198,7 @@ def main() -> None:
     write_table("exp1_slopes", slope_rows)
     write_table("exp1_minimal_counts", count_rows)
     write_table("exp1_proxy_refinement", proxy_study(n_fine))
-    write_table("exp1_local_slopes", local_slope_study())
+    write_table("exp1_local_slopes", local_slope_study(implicit=False) + local_slope_study(implicit=True))
     plot(rows, z_rows)
     write_summary("exp1_summary", {"fine_cells": n_fine, "path_pairs": n_pairs, "full": full,
                                    "runtime_seconds": time.time() - start})

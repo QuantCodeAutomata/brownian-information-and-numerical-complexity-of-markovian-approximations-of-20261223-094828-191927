@@ -1,0 +1,7 @@
+{
+  "paths": 40000,
+  "max_steps": 131072,
+  "theta": 0.5,
+  "full": false,
+  "runtime_seconds": 1493.432904958725
+}
